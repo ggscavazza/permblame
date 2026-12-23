@@ -40,7 +40,7 @@ buildscript {
         maven("https://jitpack.io")
     }
     dependencies {
-        classpath("com.github.z00mggwp:permblame:v0.1.0")
+        classpath("com.github.z00mggwp:permblame:v0.2.0")
     }
 }
 ```
