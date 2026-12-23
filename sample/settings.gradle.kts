@@ -1,11 +1,3 @@
-pluginManagement {
-    includeBuild("..")
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
 dependencyResolutionManagement {
     repositories {
         google()
@@ -13,3 +5,4 @@ dependencyResolutionManagement {
     }
 }
 include(":app", ":sdk")
+includeBuild("..")
