@@ -1,0 +1,25 @@
+# Installs the released plugin the way the README says, and uses it in the sample app
+name: Published
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [README.md, .github/workflows/published.yml]
+  schedule:
+    - cron: "23 5 * * 1"
+permissions: { contents: read }
+jobs:
+  jitpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - run: |
+          C=$(grep -o 'com.github.z00mggwp[^"]*' README.md | head -1)
+          sed -i '/includeBuild/d' sample/settings.gradle.kts
+          sed -i "s|io.github.z00mggwp:permblame|$C|; 0,/mavenCentral()/s||mavenCentral(); maven(\"https://jitpack.io\")|" sample/build.gradle.kts
+          cat sample/build.gradle.kts
+          bash sample/test.sh gradle -Pagp=8.7.3
