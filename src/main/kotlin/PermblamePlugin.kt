@@ -22,6 +22,7 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -73,6 +74,7 @@ class PermblamePlugin : Plugin<Project> {
                 libraries.set(manifests.resolvedArtifacts.zip(graph) { found, root -> describe(found, root) })
                 saved.set(file)
                 saveTask.set("savePermissions$name")
+                jsonOutput.set(project.layout.file(project.providers.gradleProperty("permblame.json").map { project.file(it) }))
                 sourceSets.set(listOfNotNull("main", variant.buildType, variant.flavorName?.takeIf { it.isNotEmpty() }, variant.name) + variant.productFlavors.map { it.second })
             }
 
@@ -133,6 +135,7 @@ abstract class PermblameTask : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val libraryFiles: ConfigurableFileCollection
     @get:Internal abstract val libraries: ListProperty<String>
     @get:Internal abstract val saved: RegularFileProperty
+    @get:Internal @get:Optional abstract val jsonOutput: RegularFileProperty
 
     init {
         outputs.upToDateWhen { false }
@@ -148,7 +151,16 @@ abstract class PermblameTask : DefaultTask() {
         val lines = whoAsked(readManifest(merged.get().asFile), ownRequests, found)
         val file = saved.get().asFile
         when (mode.get()) {
-            Mode.SHOW -> logger.quiet(report(lines, variantName.get()).trimEnd())
+            Mode.SHOW -> {
+                val out = jsonOutput.orNull?.asFile
+                if (out != null) {
+                    out.parentFile?.mkdirs()
+                    out.writeText(toJson(lines, variantName.get()))
+                    logger.quiet("Wrote JSON report to ${out.path}.")
+                } else {
+                    logger.quiet(report(lines, variantName.get()).trimEnd())
+                }
+            }
             Mode.SAVE -> {
                 file.writeText(toFile(lines.map { it.request }.toSet()))
                 logger.quiet("Saved ${lines.size} entries to ${file.name}. Keep it in git.")
