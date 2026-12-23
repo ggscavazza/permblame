@@ -61,6 +61,8 @@ class PermblamePlugin : Plugin<Project> {
             val graph = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
             // With flavors there are several. Each has its own file then.
             val file = project.layout.projectDirectory.file(if (variant.name == "release") "permissions.txt" else "permissions-${variant.name}.txt")
+            val end = if (variant.name == "release") "" else "-${variant.name}"
+            val json = project.providers.gradleProperty("permblame.json").map { it.removeSuffix(".json") + end + ".json" }
 
             fun register(prefix: String, what: Mode) = project.tasks.register(prefix + name, PermblameTask::class.java) {
                 group = "permblame"
@@ -73,7 +75,7 @@ class PermblamePlugin : Plugin<Project> {
                 libraries.set(manifests.resolvedArtifacts.zip(graph) { found, root -> describe(found, root) })
                 saved.set(file)
                 saveTask.set("savePermissions$name")
-                jsonOutput.set(project.layout.file(project.providers.gradleProperty("permblame.json").map { project.file(it) }))
+                jsonOutput.set(project.layout.projectDirectory.file(json))
                 sourceSets.set(listOfNotNull("main", variant.buildType, variant.flavorName?.takeIf { it.isNotEmpty() }, variant.name) + variant.productFlavors.map { it.second })
             }
 
