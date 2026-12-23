@@ -22,7 +22,6 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -135,7 +134,7 @@ abstract class PermblameTask : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val libraryFiles: ConfigurableFileCollection
     @get:Internal abstract val libraries: ListProperty<String>
     @get:Internal abstract val saved: RegularFileProperty
-    @get:Internal @get:Optional abstract val jsonOutput: RegularFileProperty
+    @get:Internal abstract val jsonOutput: RegularFileProperty
 
     init {
         outputs.upToDateWhen { false }
